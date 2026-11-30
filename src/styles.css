@@ -432,7 +432,7 @@ a.wordmark-sm, .wordmark-sm a {
 }
 .latest-list { display: flex; flex-direction: column; gap: 10px; }
 
-a.latest-card {
+.latest-card {
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -446,7 +446,11 @@ a.latest-card {
   transition: border-color 0.15s, transform 0.15s;
 }
 
-a.latest-card:hover { border-color: #1a1a1a; transform: translateY(-1px); }
+.latest-card:hover { border-color: #1a1a1a; transform: translateY(-1px); }
+.latest-card-main { flex: 1; min-width: 0; text-decoration: none; color: inherit; }
+a.latest-card-main:hover .latest-title { text-decoration: underline; }
+a.latest-apply { text-decoration: none; padding: 8px 4px; }
+a.latest-apply:hover { text-decoration: underline; }
 .latest-title { font-size: 15px; font-weight: 600; color: #1a1a1a; }
 .latest-company { font-size: 13px; color: var(--muted); margin-top: 2px; }
 .latest-apply { font-size: 13px; font-weight: 600; color: #14632a; flex-shrink: 0; }
@@ -666,5 +670,5 @@ a:focus-visible, button:focus-visible {
 
 @media (prefers-reduced-motion: reduce) {
   .ld { animation: none; }
-  .job-card, a.latest-card { transition: none; }
+  .job-card, .latest-card { transition: none; }
 }

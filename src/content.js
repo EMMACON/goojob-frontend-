@@ -22,14 +22,16 @@ export const SUGGESTIONS = [
   "intern",
 ];
 
+// path is the crawlable landing page (served by the backend through a
+// Vercel rewrite). Chips fall back to a search when a location is typed.
 export const CHIPS = [
-  { label: "Engineer", q: "Engineer" },
-  { label: "Designer", q: "Designer" },
-  { label: "Marketing", q: "Marketing" },
-  { label: "Sales", q: "Sales" },
-  { label: "Remote", remote: "remote" },
-  { label: "Data", q: "Data" },
-  { label: "Internship", q: "Internship" },
+  { label: "Engineer", q: "Engineer", path: "/jobs/engineering" },
+  { label: "Designer", q: "Designer", path: "/jobs/design" },
+  { label: "Marketing", q: "Marketing", path: "/jobs/marketing" },
+  { label: "Sales", q: "Sales", path: "/jobs/sales" },
+  { label: "Remote", remote: "remote", path: "/remote-jobs" },
+  { label: "Data", q: "Data", path: "/jobs/data" },
+  { label: "Internship", q: "Internship", path: "/jobs/internships" },
 ];
 
 export const FILTERS = [

@@ -180,19 +180,29 @@ for (const page of extras) {
   fs.writeFileSync(path.join(dist, page.file), html);
 }
 
-for (const file of ["robots.txt", "sitemap.xml", "favicon.ico", "apple-touch-icon.png", "og.png"]) {
+for (const file of ["robots.txt", "favicon.ico", "apple-touch-icon.png", "og.png"]) {
   if (!fs.existsSync(path.join(dist, file))) {
     throw new Error(`Build did not emit ${file}`);
   }
 }
 
+// The sitemap, job pages and landing pages are served by the backend
+// through vercel.json rewrites. A static sitemap.xml would shadow them.
+if (fs.existsSync(path.join(dist, "sitemap.xml"))) {
+  throw new Error("dist/sitemap.xml would shadow the backend sitemap rewrite");
+}
+
+// Backend-rendered pages link one stable stylesheet name.
+const cssFiles = fs.readdirSync(path.join(dist, "assets")).filter((file) => file.endsWith(".css"));
+if (cssFiles.length !== 1) throw new Error(`Expected one CSS bundle, found ${cssFiles.length}`);
+fs.copyFileSync(path.join(dist, "assets", cssFiles[0]), path.join(dist, "site.css"));
+
 const robots = fs.readFileSync(path.join(dist, "robots.txt"), "utf8");
-const sitemap = fs.readFileSync(path.join(dist, "sitemap.xml"), "utf8");
 if (!robots.includes("Sitemap: https://www.goojob.io/sitemap.xml")) {
   throw new Error("robots.txt is missing the sitemap URL");
 }
-for (const url of ["https://www.goojob.io/", "https://www.goojob.io/search", "https://www.goojob.io/privacy"]) {
-  if (!sitemap.includes(url)) throw new Error(`sitemap.xml is missing ${url}`);
+if (/manage/i.test(robots)) {
+  throw new Error("robots.txt must not name the admin page");
 }
 
 console.log(`Prerendered homepage with ${jobs.length} latest jobs, plus search and info pages.`);

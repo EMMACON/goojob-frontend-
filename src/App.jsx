@@ -42,6 +42,7 @@ import {
   safeColor,
 } from "./format.js";
 import { buildSearchUrl, normalizePath, normalizeSearch, parseSearchParams } from "./searchParams.js";
+import { jobPath } from "./jobUrl.js";
 
 const SEARCH_TIMEOUT_MS = 25000;
 const SLOW_AFTER_MS = 8000;
@@ -339,9 +340,13 @@ function SearchForm({
             <a
               key={chip.label}
               className="hero-chip"
-              href={buildSearchUrl(
-                normalizeSearch({ q: chip.q || "", remote: chip.remote || remote, location })
-              )}
+              href={
+                chip.path && !location.trim() && remote === "all"
+                  ? chip.path
+                  : buildSearchUrl(
+                      normalizeSearch({ q: chip.q || "", remote: chip.remote || remote, location })
+                    )
+              }
             >
               {chip.label}
             </a>
@@ -355,20 +360,33 @@ function SearchForm({
 function LatestCard({ job }) {
   const href = safeApplyUrl(job.apply_url);
   if (!href) return null;
+  const page = jobPath(job);
+  const main = (
+    <>
+      <h3 className="latest-title">{job.title}</h3>
+      <p className="latest-company">{formatJobLine(job)}</p>
+    </>
+  );
   return (
-    <a
-      className="latest-card"
-      href={href}
-      target="_blank"
-      rel="noopener noreferrer"
-      onClick={() => trackApply(job)}
-    >
-      <span className="latest-card-main">
-        <h3 className="latest-title">{job.title}</h3>
-        <p className="latest-company">{formatJobLine(job)}</p>
-      </span>
-      <span className="latest-apply">Apply</span>
-    </a>
+    <div className="latest-card">
+      {page ? (
+        <a className="latest-card-main" href={page}>
+          {main}
+        </a>
+      ) : (
+        <span className="latest-card-main">{main}</span>
+      )}
+      <a
+        className="latest-apply"
+        href={href}
+        target="_blank"
+        rel="noopener noreferrer"
+        aria-label={`Apply to ${job.title}${job.company ? ` at ${job.company}` : ""}`}
+        onClick={() => trackApply(job)}
+      >
+        Apply
+      </a>
+    </div>
   );
 }
 
