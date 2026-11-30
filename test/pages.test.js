@@ -209,6 +209,10 @@ test("source head uses the canonical www origin and one description", () => {
   );
 
   const headerBlob = JSON.stringify(vercel.headers);
+  const allRoutes = vercel.headers.find((rule) => rule.source === "/(.*)");
+  const disposition = allRoutes.headers.find((header) => header.key === "Content-Disposition");
+  assert.equal(disposition.value, "inline");
+  assert.equal(disposition.value.includes("filename"), false);
   assert.match(headerBlob, /X-Content-Type-Options/);
   assert.match(headerBlob, /Referrer-Policy/);
   assert.match(headerBlob, /X-Frame-Options/);
@@ -246,4 +250,11 @@ test("jobPath matches the backend slug rules", () => {
   assert.equal(slugify("Café & Bar — Ünïcode!"), "cafe-and-bar-unicode");
   assert.equal(jobPath({ id, title: "!!!", company: "" }), `/jobs/${id}`);
   assert.equal(jobPath({ id: "manual_123", title: "x" }), "");
+});
+
+test("phone taps are not covered by a sticky search bar", () => {
+  const css = fs.readFileSync(new URL("../src/styles.css", import.meta.url), "utf8");
+  const mobile = css.slice(css.indexOf("@media (max-width: 640px)"));
+  assert.match(mobile, /\.top-bar\s*\{[^}]*position:\s*static/);
+  assert.match(css, /touch-action:\s*manipulation/);
 });
