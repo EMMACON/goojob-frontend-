@@ -642,6 +642,8 @@ h3.job-title, h3.latest-title { font-size: inherit; font-weight: inherit; line-h
 
 .more-error { color: #7a1d1d; text-align: center; margin-top: 12px; }
 
+a, button { touch-action: manipulation; }
+
 a:focus-visible, button:focus-visible {
   outline: 2px solid #111;
   outline-offset: 3px;
@@ -653,7 +655,9 @@ a:focus-visible, button:focus-visible {
 }
 
 @media (max-width: 640px) {
-  .top-bar { flex-wrap: wrap; padding: 10px 14px; }
+  /* The wrapped search form is about 200px tall. Sticky, it covers the chips
+     and footer links scrolling underneath it. */
+  .top-bar { position: static; flex-wrap: wrap; padding: 10px 14px; }
   .top-bar .search-wrap { flex: 1 1 100%; }
   .results-wrap, .filters { padding-left: 14px; padding-right: 14px; }
   .search-box { flex-wrap: wrap; border-radius: 24px; }
