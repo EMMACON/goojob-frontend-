@@ -190,6 +190,8 @@ test("source head uses the canonical www origin and one description", () => {
   assert.ok(html.includes('property="og:locale" content="en_US"'));
   assert.ok(html.includes("https://www.goojob.io/search?q={search_term_string}"));
   assert.ok(html.includes("GTM-TJZLWC74"));
+  assert.ok(html.includes("AW-18593450469"));
+  assert.ok(html.includes('<meta name="google-site-verification" content="BKYqMyh3-O3IZlsIpA8CF4z8tSMgYmYdBW2cPzC1q80" />'));
   assert.ok(html.includes("fonts.googleapis.com"));
   assert.ok(html.includes('rel="preconnect" href="https://fonts.gstatic.com"'));
   assert.ok(html.includes('href="/favicon.ico"'));
