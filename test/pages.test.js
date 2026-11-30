@@ -17,6 +17,7 @@ import {
   TAGLINE,
 } from "../src/content.js";
 import { renderHome, renderPage, renderSearch } from "../scripts/markup.mjs";
+import { jobPath, slugify } from "../src/jobUrl.js";
 
 const home = renderHome({
   jobs: [
@@ -178,7 +179,6 @@ test("source head uses the canonical www origin and one description", () => {
   const html = fs.readFileSync(new URL("../index.html", import.meta.url), "utf8");
   const vercel = JSON.parse(fs.readFileSync(new URL("../vercel.json", import.meta.url), "utf8"));
   const robots = fs.readFileSync(new URL("../public/robots.txt", import.meta.url), "utf8");
-  const sitemap = fs.readFileSync(new URL("../public/sitemap.xml", import.meta.url), "utf8");
 
   assert.ok(html.includes("<title>Goojob — The Search Engine for Jobs</title>"));
   assert.equal(html.split(DESCRIPTION).length - 1 >= 3, true);
@@ -201,16 +201,12 @@ test("source head uses the canonical www origin and one description", () => {
 
   assert.equal(robots.includes("Allow: /"), true);
   assert.equal(robots.includes("Sitemap: https://www.goojob.io/sitemap.xml"), true);
-  for (const url of [
-    "https://www.goojob.io/",
-    "https://www.goojob.io/search",
-    "https://www.goojob.io/about",
-    "https://www.goojob.io/privacy",
-    "https://www.goojob.io/terms",
-    "https://www.goojob.io/contact",
-  ]) {
-    assert.ok(sitemap.includes(url), url);
-  }
+  assert.equal(/manage/i.test(robots), false, "robots.txt must not reveal the admin page");
+  assert.equal(
+    fs.existsSync(new URL("../public/sitemap.xml", import.meta.url)),
+    false,
+    "a static sitemap would shadow the backend one"
+  );
 
   const headerBlob = JSON.stringify(vercel.headers);
   assert.match(headerBlob, /X-Content-Type-Options/);
@@ -218,5 +214,36 @@ test("source head uses the canonical www origin and one description", () => {
   assert.match(headerBlob, /X-Frame-Options/);
   assert.match(headerBlob, /frame-ancestors/);
   assert.match(headerBlob, /immutable/);
-  assert.equal(vercel.rewrites[0].destination, "/index.html");
+  assert.equal(vercel.rewrites.at(-1).destination, "/index.html");
+  assert.match(headerBlob, /noindex/);
+});
+
+test("SEO paths are proxied to the backend before the SPA fallback", () => {
+  const vercel = JSON.parse(fs.readFileSync(new URL("../vercel.json", import.meta.url), "utf8"));
+  const sources = vercel.rewrites.map((rule) => rule.source);
+  for (const source of ["/sitemap.xml", "/sitemaps/:file", "/remote-jobs", "/jobs/in/:place", "/jobs/:slug", "/companies/:slug"]) {
+    const rule = vercel.rewrites.find((r) => r.source === source);
+    assert.ok(rule, source);
+    assert.match(rule.destination, /^https:\/\/goojob-backend-production\.up\.railway\.app\//);
+    assert.ok(sources.indexOf(source) < sources.indexOf("/(.*)"));
+  }
+});
+
+test("homepage cards link to the Goojob job page and Apply goes direct", () => {
+  const id = "3f2b8c1a-1111-4a2b-9c3d-123456789abc";
+  const html = renderHome({
+    jobs: [{ id, title: "Senior Backend Engineer", company: "Stripe", apply_url: "https://boards.greenhouse.io/stripe/jobs/1" }],
+  });
+  assert.ok(html.includes(`href="/jobs/senior-backend-engineer-stripe-${id}"`));
+  assert.ok(html.includes('class="latest-apply" href="https://boards.greenhouse.io/stripe/jobs/1"'));
+  assert.equal(/<a[^>]*>(?:(?!<\/a>)[\s\S])*<a /.test(html), false, "no nested links");
+  assert.ok(html.includes('href="/jobs/engineering"'));
+  assert.ok(html.includes('href="/remote-jobs"'));
+});
+
+test("jobPath matches the backend slug rules", () => {
+  const id = "3f2b8c1a-1111-4a2b-9c3d-123456789abc";
+  assert.equal(slugify("Café & Bar — Ünïcode!"), "cafe-and-bar-unicode");
+  assert.equal(jobPath({ id, title: "!!!", company: "" }), `/jobs/${id}`);
+  assert.equal(jobPath({ id: "manual_123", title: "x" }), "");
 });

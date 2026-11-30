@@ -29,6 +29,7 @@ import {
 } from "../src/content.js";
 import { formatJobLine, safeApplyUrl } from "../src/format.js";
 import { buildSearchUrl } from "../src/searchParams.js";
+import { jobPath } from "../src/jobUrl.js";
 
 export const LATEST_PLACEHOLDER = `<section id="latest-mount" hidden></section>`;
 
@@ -74,7 +75,7 @@ export function searchFormHtml() {
 
 function chipsHtml() {
   return CHIPS.map((chip) => {
-    const href = buildSearchUrl({ q: chip.q || "", remote: chip.remote || "all" });
+    const href = chip.path || buildSearchUrl({ q: chip.q || "", remote: chip.remote || "all" });
     return `<a class="hero-chip" href="${href}">${esc(chip.label)}</a>`;
   }).join("");
 }
@@ -108,13 +109,13 @@ export function renderLatestSection(jobs) {
     const href = safeApplyUrl(job.apply_url);
     const title = String(job.title || "").trim();
     if (!href || !title) continue;
-    cards.push(`<a class="latest-card" href="${esc(href)}" target="_blank" rel="noopener noreferrer">
-      <span class="latest-card-main">
-        <h3 class="latest-title">${esc(title)}</h3>
-        <p class="latest-company">${esc(formatJobLine(job))}</p>
-      </span>
-      <span class="latest-apply">Apply</span>
-    </a>`);
+    const page = jobPath(job);
+    const main = `<h3 class="latest-title">${esc(title)}</h3>
+        <p class="latest-company">${esc(formatJobLine(job))}</p>`;
+    cards.push(`<div class="latest-card">
+      ${page ? `<a class="latest-card-main" href="${esc(page)}">${main}</a>` : `<span class="latest-card-main">${main}</span>`}
+      <a class="latest-apply" href="${esc(href)}" target="_blank" rel="noopener noreferrer" aria-label="Apply to ${esc(title)}${job.company ? ` at ${esc(job.company)}` : ""}">Apply</a>
+    </div>`);
   }
   if (!cards.length) return LATEST_PLACEHOLDER;
   return `<section class="latest-section" id="latest-mount" aria-labelledby="latest-heading">
