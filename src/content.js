@@ -1,7 +1,7 @@
 export const SITE_ORIGIN = "https://www.goojob.io";
 export const BRAND_TITLE = "Goojob — The Search Engine for Jobs";
 export const DESCRIPTION =
-  "Search jobs and apply on the company's own posting. No middlemen. No sign-up. Just the role, and a direct link.";
+  "Goojob is the search engine for jobs. Search a role and apply on the company's own posting. No middlemen. No sign-up.";
 export const SUPPORTING = "The search engine for jobs";
 export const TAGLINE =
   "Search a role. Hit Apply. Go straight to that job on the company's site - no middlemen, no sign-up.";
@@ -70,6 +70,52 @@ export const FOOTER_LINKS = [
   { href: "/privacy", label: "Privacy" },
   { href: "/terms", label: "Terms" },
   { href: "/contact", label: "Contact" },
+];
+
+// Crawlable landing pages. Paths match the backend catalogue in services/seo.js.
+export const BROWSE_LINKS = [
+  { href: "/remote-jobs", label: "Remote jobs" },
+  { href: "/jobs/engineering", label: "Engineering jobs" },
+  { href: "/jobs/design", label: "Design jobs" },
+  { href: "/jobs/marketing", label: "Marketing jobs" },
+  { href: "/jobs/sales", label: "Sales jobs" },
+  { href: "/jobs/data", label: "Data jobs" },
+  { href: "/jobs/internships", label: "Internships" },
+  { href: "/jobs/in/united-states", label: "Jobs in United States" },
+  { href: "/jobs/in/united-kingdom", label: "Jobs in United Kingdom" },
+  { href: "/jobs/in/canada", label: "Jobs in Canada" },
+  { href: "/jobs/in/germany", label: "Jobs in Germany" },
+  { href: "/jobs/in/ireland", label: "Jobs in Ireland" },
+  { href: "/jobs/in/netherlands", label: "Jobs in Netherlands" },
+  { href: "/jobs/in/france", label: "Jobs in France" },
+  { href: "/jobs/in/spain", label: "Jobs in Spain" },
+  { href: "/jobs/in/india", label: "Jobs in India" },
+  { href: "/jobs/in/singapore", label: "Jobs in Singapore" },
+  { href: "/jobs/in/australia", label: "Jobs in Australia" },
+  { href: "/jobs/in/united-arab-emirates", label: "Jobs in United Arab Emirates" },
+  { href: "/jobs/in/ghana", label: "Jobs in Ghana" },
+  { href: "/jobs/in/nigeria", label: "Jobs in Nigeria" },
+  { href: "/jobs/in/kenya", label: "Jobs in Kenya" },
+  { href: "/jobs/in/south-africa", label: "Jobs in South Africa" },
+  { href: "/jobs/in/london", label: "Jobs in London" },
+  { href: "/jobs/in/new-york", label: "Jobs in New York" },
+  { href: "/jobs/in/san-francisco", label: "Jobs in San Francisco" },
+  { href: "/jobs/in/seattle", label: "Jobs in Seattle" },
+  { href: "/jobs/in/austin", label: "Jobs in Austin" },
+  { href: "/jobs/in/chicago", label: "Jobs in Chicago" },
+  { href: "/jobs/in/boston", label: "Jobs in Boston" },
+  { href: "/jobs/in/toronto", label: "Jobs in Toronto" },
+  { href: "/jobs/in/berlin", label: "Jobs in Berlin" },
+  { href: "/jobs/in/dublin", label: "Jobs in Dublin" },
+  { href: "/jobs/in/amsterdam", label: "Jobs in Amsterdam" },
+  { href: "/jobs/in/paris", label: "Jobs in Paris" },
+  { href: "/jobs/in/sydney", label: "Jobs in Sydney" },
+  { href: "/jobs/in/accra", label: "Jobs in Accra" },
+  { href: "/jobs/in/lagos", label: "Jobs in Lagos" },
+  { href: "/jobs/in/nairobi", label: "Jobs in Nairobi" },
+  { href: "/jobs/in/johannesburg", label: "Jobs in Johannesburg" },
+  { href: "/jobs/in/dubai", label: "Jobs in Dubai" },
+  { href: "/jobs/in/bangalore", label: "Jobs in Bengaluru" },
 ];
 
 const LINKABLES = [

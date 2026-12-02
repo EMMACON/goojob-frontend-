@@ -18,6 +18,7 @@ import {
   FAZIER_HREF,
   FILTERS,
   FOOTER_LINKS,
+  BROWSE_LINKS,
   HOME_NOTE,
   LOGO_HOME_LABEL,
   PAGES,
@@ -180,6 +181,13 @@ function Footer() {
     <footer className="site-footer">
       <nav className="footer-nav" aria-label="Footer">
         {FOOTER_LINKS.map((link) => (
+          <a key={link.href} href={link.href}>
+            {link.label}
+          </a>
+        ))}
+      </nav>
+      <nav className="footer-browse" aria-label="Browse jobs">
+        {BROWSE_LINKS.map((link) => (
           <a key={link.href} href={link.href}>
             {link.label}
           </a>

@@ -3,6 +3,7 @@ import fs from "node:fs";
 import test from "node:test";
 import {
   BACK_TO_SEARCH_LABEL,
+  BROWSE_LINKS,
   DESCRIPTION,
   ANOTHER_DIRECTORY_BADGE_SRC,
   ANOTHER_DIRECTORY_HREF,
@@ -132,7 +133,14 @@ test("every page footer links to the featured badges", () => {
     assert.equal(footerNav(html).includes("another.directory"), false);
     assert.ok(footer.indexOf("footer-nav") < footer.indexOf("footer-featured"));
     assert.ok(footer.includes("Featured on"));
+    assert.ok(footer.includes('aria-label="Browse jobs"'));
+    assert.ok(footer.includes('href="/jobs/engineering"'));
+    assert.ok(footer.includes('href="/remote-jobs"'));
+    assert.ok(footer.includes('href="/jobs/in/accra"'));
+    assert.ok(footer.includes('href="/jobs/in/london"'));
+    assert.equal(footer.indexOf("footer-nav") < footer.indexOf("footer-browse"), true);
   }
+  assert.ok(BROWSE_LINKS.length >= 40);
 });
 
 test("search and legal pages are linkable documents", () => {
@@ -227,7 +235,7 @@ test("source head uses the canonical www origin and one description", () => {
 test("SEO paths are proxied to the backend before the SPA fallback", () => {
   const vercel = JSON.parse(fs.readFileSync(new URL("../vercel.json", import.meta.url), "utf8"));
   const sources = vercel.rewrites.map((rule) => rule.source);
-  for (const source of ["/sitemap.xml", "/sitemaps/:file", "/remote-jobs", "/jobs/in/:place", "/jobs/:slug", "/companies/:slug"]) {
+  for (const source of ["/sitemap.xml", "/sitemaps/:file", "/remote-jobs/page/:page", "/remote-jobs", "/jobs/in/:place/page/:page", "/jobs/in/:place", "/jobs/:slug/page/:page", "/jobs/:slug", "/companies/:slug/page/:page", "/companies/:slug"]) {
     const rule = vercel.rewrites.find((r) => r.source === source);
     assert.ok(rule, source);
     assert.match(rule.destination, /^https:\/\/goojob-backend-production\.up\.railway\.app\//);

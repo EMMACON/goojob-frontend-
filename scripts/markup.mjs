@@ -15,6 +15,7 @@ import {
   FAZIER_HREF,
   FILTERS,
   FOOTER_LINKS,
+  BROWSE_LINKS,
   HOME_NOTE,
   LOGO_HOME_LABEL,
   PAGES,
@@ -89,6 +90,7 @@ export function footerHtml() {
   const year = new Date().getFullYear();
   return `<footer class="site-footer">
     <nav class="footer-nav" aria-label="Footer">${links}</nav>
+    <nav class="footer-browse" aria-label="Browse jobs">${BROWSE_LINKS.map((link) => `<a href="${link.href}">${esc(link.label)}</a>`).join("")}</nav>
     <div class="site-footer-row">
       <a class="footer-email" href="mailto:${CONTACT_EMAIL}">${CONTACT_EMAIL}</a>
       <a class="footer-x" href="https://x.com/contactgoojob" target="_blank" rel="noopener noreferrer" aria-label="Goojob on X" title="Follow Goojob on X">${xIcon()}</a>
