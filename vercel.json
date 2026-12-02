@@ -101,16 +101,32 @@
       "destination": "https://goojob-backend-production.up.railway.app/sitemaps/:file"
     },
     {
+      "source": "/remote-jobs/page/:page",
+      "destination": "https://goojob-backend-production.up.railway.app/remote-jobs/page/:page"
+    },
+    {
       "source": "/remote-jobs",
       "destination": "https://goojob-backend-production.up.railway.app/remote-jobs"
+    },
+    {
+      "source": "/jobs/in/:place/page/:page",
+      "destination": "https://goojob-backend-production.up.railway.app/jobs/in/:place/page/:page"
     },
     {
       "source": "/jobs/in/:place",
       "destination": "https://goojob-backend-production.up.railway.app/jobs/in/:place"
     },
     {
+      "source": "/jobs/:slug/page/:page",
+      "destination": "https://goojob-backend-production.up.railway.app/jobs/:slug/page/:page"
+    },
+    {
       "source": "/jobs/:slug",
       "destination": "https://goojob-backend-production.up.railway.app/jobs/:slug"
+    },
+    {
+      "source": "/companies/:slug/page/:page",
+      "destination": "https://goojob-backend-production.up.railway.app/companies/:slug/page/:page"
     },
     {
       "source": "/companies/:slug",
