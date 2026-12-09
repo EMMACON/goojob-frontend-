@@ -1,13 +1,14 @@
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
-import { BRAND_TITLE, DESCRIPTION, PAGES, SITE_ORIGIN } from "../src/content.js";
+import { BRAND_TITLE, DESCRIPTION, PAGE_DESCRIPTIONS, PAGES, SITE_ORIGIN } from "../src/content.js";
 import { safeApplyUrl } from "../src/format.js";
 import {
   LATEST_PLACEHOLDER,
   renderLatestSection,
   renderPage,
   renderSearch,
+  renderNotFound,
 } from "./markup.mjs";
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
@@ -60,6 +61,14 @@ function setCanonical(html, url) {
     `<meta name="twitter:url" content="${url}" />`
   );
   return next;
+}
+
+function setDescription(html, description) {
+  return replaceAttr(
+    html,
+    /<meta name="description" content="[^"]*"\s*\/?>/,
+    `<meta name="description" content="${description.replace(/"/g, "&quot;")}" />`
+  );
 }
 
 function setTitle(html, title) {
@@ -116,7 +125,7 @@ function assertHome(html) {
     DESCRIPTION,
     BRAND_TITLE,
     "Latest jobs",
-    ">Apply<",
+    "Apply on ",
   ];
   for (const needle of required) {
     if (!html.includes(needle)) {
@@ -163,11 +172,12 @@ const shell = fs.readFileSync(homePath, "utf8").replace(
 );
 
 const extras = [
-  { file: "search.html", path: "/search", title: "Search jobs — Goojob", html: renderSearch() },
+  { file: "search.html", path: "/search", title: "Search jobs — Goojob", description: PAGE_DESCRIPTIONS["/search"], html: renderSearch() },
   ...Object.keys(PAGES).map((pagePath) => ({
     file: `${pagePath.slice(1)}.html`,
     path: pagePath,
     title: `${PAGES[pagePath].h1} — Goojob`,
+    description: PAGE_DESCRIPTIONS[pagePath] || DESCRIPTION,
     html: renderPage(pagePath),
   })),
 ];
@@ -175,10 +185,20 @@ const extras = [
 for (const page of extras) {
   let html = replaceRoot(shell, page.html);
   html = setTitle(html, page.title);
+  html = setDescription(html, page.description);
   html = setCanonical(html, `${SITE_ORIGIN}${page.path}`);
   if (!html.includes("<h1")) throw new Error(`${page.file} is missing an h1`);
   fs.writeFileSync(path.join(dist, page.file), html);
 }
+
+let notFound = replaceRoot(shell, renderNotFound());
+notFound = setTitle(notFound, "Page not found — Goojob");
+notFound = setDescription(notFound, "That page isn't on Goojob.");
+notFound = notFound.replace(
+  '<meta name="google-site-verification"',
+  '<meta name="robots" content="noindex, follow" />\n    <meta name="google-site-verification"'
+);
+fs.writeFileSync(path.join(dist, "404.html"), notFound);
 
 for (const file of ["robots.txt", "favicon.ico", "apple-touch-icon.png", "og.png"]) {
   if (!fs.existsSync(path.join(dist, file))) {

@@ -66,9 +66,9 @@ export function searchFormHtml() {
     <div class="search-box">
       <label class="sr-only" for="q">Search jobs</label>
       <span class="search-icon" aria-hidden="true">⌕</span>
-      <input id="q" class="search-input" type="search" name="q" aria-label="Search jobs" placeholder="Job title, company, or skill..." autocomplete="off" />
+      <input id="q" class="search-input" type="search" name="q" aria-label="Search jobs" placeholder="Job title, company, or skill..." autocomplete="off" maxlength="100" />
       <label class="sr-only" for="location">Location</label>
-      <input id="location" class="search-input loc-input" type="text" name="location" aria-label="Location" placeholder="City or country" autocomplete="off" />
+      <input id="location" class="search-input loc-input" type="text" name="location" aria-label="Location" placeholder="City or country" autocomplete="off" maxlength="100" />
       <button class="search-btn" type="submit">Search</button>
     </div>
   </form>`;
@@ -96,6 +96,7 @@ export function footerHtml() {
       <a class="footer-x" href="https://x.com/contactgoojob" target="_blank" rel="noopener noreferrer" aria-label="Goojob on X" title="Follow Goojob on X">${xIcon()}</a>
     </div>
     <p class="footer-copy">© ${year} Goojob</p>
+    <button type="button" class="footer-cookie" onclick="window.dispatchEvent(new Event('goojob-consent-open'))">Cookie settings</button>
     <div class="footer-featured">
       <p class="footer-featured-label">Featured on</p>
       <a href="${FAZIER_HREF}" target="_blank" rel="noopener"><img src="${FAZIER_BADGE_SRC}" width="${FAZIER_BADGE_WIDTH}" height="${FAZIER_BADGE_HEIGHT}" alt="${esc(FAZIER_BADGE_ALT)}" loading="lazy" /></a>
@@ -116,7 +117,7 @@ export function renderLatestSection(jobs) {
         <p class="latest-company">${esc(formatJobLine(job))}</p>`;
     cards.push(`<div class="latest-card">
       ${page ? `<a class="latest-card-main" href="${esc(page)}">${main}</a>` : `<span class="latest-card-main">${main}</span>`}
-      <a class="latest-apply" href="${esc(href)}" target="_blank" rel="noopener noreferrer" aria-label="Apply to ${esc(title)}${job.company ? ` at ${esc(job.company)}` : ""}">Apply</a>
+      <a class="latest-apply" href="${esc(href)}" target="_blank" rel="noopener nofollow" aria-label="Apply on ${esc(job.company || "the company")}'s site">Apply on ${esc(job.company || "the company")}'s site</a>
     </div>`);
   }
   if (!cards.length) return LATEST_PLACEHOLDER;
@@ -180,6 +181,12 @@ function blocksHtml(blocks) {
       return "";
     })
     .join("");
+}
+
+export function renderNotFound() {
+  return `<header class="sub-header"><a class="wordmark" href="/" aria-label="Goojob home"><span class="g1">Goo</span><span class="g2">job</span></a></header>
+<main class="prose"><h1>Page not found</h1><p>That page isn't on Goojob.</p><p><a href="/">Back to the homepage</a></p></main>
+${footerHtml()}`;
 }
 
 export function renderPage(path) {

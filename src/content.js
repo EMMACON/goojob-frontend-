@@ -9,6 +9,8 @@ export const HOME_NOTE =
   "Apply opens the official posting for that role - not a generic careers page.";
 export const GTM_ID = "GTM-TJZLWC74";
 export const GA_ID = "G-H5X43NYENX";
+export const ADS_CONVERSION_SEND_TO = "AW-18593450469/ITDhCJrIy74dEOWThqJF";
+export const CONSENT_KEY = "goojob-consent";
 export const CONTACT_EMAIL = "contact@goojob.io";
 
 export const SUGGESTIONS = [
@@ -150,6 +152,13 @@ export function splitLinks(text) {
   return parts;
 }
 
+export const PAGE_DESCRIPTIONS = {
+  "/about": "Goojob lists jobs and links each one to the employer's own posting. No account and no application form on Goojob.",
+  "/privacy": "How Goojob uses Google Analytics, Google Ads, and Google Fonts, and what an Apply click stores.",
+  "/contact": "Email contact@goojob.io about the site, a listing, or the privacy and terms pages.",
+  "/search": "Search Goojob for a role, then apply on the company's own posting.",
+};
+
 export const PAGES = {
   "/about": {
     h1: "About",
@@ -176,7 +185,7 @@ export const PAGES = {
       { type: "h2", text: "Analytics" },
       {
         type: "p",
-        text: `We use Google Analytics 4 (measurement ID ${GA_ID}) through Google Tag Manager (container ID ${GTM_ID}). Google may receive information such as pages you open, searches you run, an approximate location, and your device and browser. Google handles that information under its own policies.`,
+        text: `We use Google Analytics 4 (measurement ID ${GA_ID}) through Google Tag Manager (container ID ${GTM_ID}). Google may receive information such as pages you open, searches you run, an approximate location, and your device and browser. Google handles that information under its own policies. Google Ads (tag AW-18593450469) may set cookies to measure whether an Apply click came from an ad. The typefaces on this site are loaded from Google Fonts, which may set a cookie when those font files are requested.`,
       },
       {
         type: "p",

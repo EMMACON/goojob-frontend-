@@ -11,6 +11,9 @@ import {
   BRAND_TITLE,
   CHIPS,
   CONTACT_EMAIL,
+  ADS_CONVERSION_SEND_TO,
+  CONSENT_KEY,
+  PAGE_DESCRIPTIONS,
   FAZIER_BADGE_ALT,
   FAZIER_BADGE_HEIGHT,
   FAZIER_BADGE_SRC,
@@ -59,6 +62,7 @@ function trackApply(job) {
     job_title: job.title || "",
     company: job.company || "",
   });
+  track("conversion", { send_to: ADS_CONVERSION_SEND_TO });
   if (job.id) logJobClick(job.id);
 }
 
@@ -209,7 +213,9 @@ function Footer() {
           <XIcon />
         </a>
       </div>
-      <p className="footer-copy">© {new Date().getFullYear()} Goojob</p>
+        <button type="button" className="footer-cookie" onClick={() => window.dispatchEvent(new Event("goojob-consent-open"))}>
+          Cookie settings
+        </button>
       <div className="footer-featured">
         <p className="footer-featured-label">Featured on</p>
         <a href={FAZIER_HREF} target="_blank" rel="noopener">
@@ -290,6 +296,7 @@ function SearchForm({
               aria-label="Search jobs"
               placeholder="Job title, company, or skill..."
               autoComplete="off"
+              maxLength={100}
               value={query}
               onChange={(event) => {
                 setQuery(event.target.value);
@@ -310,6 +317,7 @@ function SearchForm({
               aria-label="Location"
               placeholder="City or country"
               autoComplete="off"
+              maxLength={100}
               value={location}
               onChange={(event) => {
                 setLocation(event.target.value);
@@ -388,11 +396,11 @@ function LatestCard({ job }) {
         className="latest-apply"
         href={href}
         target="_blank"
-        rel="noopener noreferrer"
-        aria-label={`Apply to ${job.title}${job.company ? ` at ${job.company}` : ""}`}
+        rel="noopener nofollow"
+        aria-label={`Apply on ${job.company || "the company"}'s site`}
         onClick={() => trackApply(job)}
       >
-        Apply
+        Apply on {job.company || "the company"}'s site
       </a>
     </div>
   );
@@ -420,7 +428,7 @@ function JobCard({ job }) {
                 className="card-stretch-link"
                 href={href}
                 target="_blank"
-                rel="noopener noreferrer"
+                rel="noopener nofollow"
                 onClick={() => trackApply(job)}
               >
                 {job.title}
@@ -467,11 +475,11 @@ function JobCard({ job }) {
             className="apply-btn"
             href={href}
             target="_blank"
-            rel="noopener noreferrer"
-            aria-label={`Apply to ${job.title || "this role"}${company ? ` at ${company}` : ""}`}
+            rel="noopener nofollow"
+            aria-label={`Apply on ${company || "the company"}'s site`}
             onClick={() => trackApply(job)}
           >
-            Apply
+            Apply on {company || "the company"}'s site
           </a>
         )}
       </div>
@@ -554,6 +562,7 @@ function SearchPage() {
     const label = params.q.length > 60 ? `${params.q.slice(0, 57)}…` : params.q;
     document.title = label ? `${label} jobs — Goojob` : "Search jobs — Goojob";
     setCanonical(`${SITE_ORIGIN}${next}`);
+    setMetaDescription(PAGE_DESCRIPTIONS["/search"]);
   }, [params.q, params.remote, params.location]);
 
   useEffect(() => {
@@ -775,7 +784,25 @@ function InfoPage({ page }) {
   );
 }
 
+function setMetaDescription(text) {
+  const tag = document.querySelector('meta[name="description"]');
+  if (tag && text) tag.setAttribute("content", text);
+}
+
 function NotFound() {
+  useEffect(() => {
+    let robots = document.querySelector('meta[name="robots"]');
+    if (!robots) {
+      robots = document.createElement("meta");
+      robots.setAttribute("name", "robots");
+      document.head.appendChild(robots);
+    }
+    robots.setAttribute("content", "noindex, follow");
+    document.title = "Page not found — Goojob";
+    return () => {
+      robots.setAttribute("content", "index, follow");
+    };
+  }, []);
   return (
     <div className="page-wrap">
       <header className="sub-header">
@@ -793,6 +820,57 @@ function NotFound() {
   );
 }
 
+function ConsentBanner() {
+  const [open, setOpen] = useState(() => {
+    try {
+      return !localStorage.getItem(CONSENT_KEY);
+    } catch {
+      return true;
+    }
+  });
+
+  useEffect(() => {
+    const reopen = () => setOpen(true);
+    window.addEventListener("goojob-consent-open", reopen);
+    return () => window.removeEventListener("goojob-consent-open", reopen);
+  }, []);
+
+  function choose(value) {
+    try {
+      localStorage.setItem(CONSENT_KEY, value);
+    } catch {
+      // the choice still applies for this page view
+    }
+    if (typeof window.gtag === "function") {
+      window.gtag("consent", "update", {
+        ad_storage: value,
+        ad_user_data: value,
+        ad_personalization: value,
+        analytics_storage: value,
+      });
+    }
+    setOpen(false);
+  }
+
+  if (!open) return null;
+  return (
+    <div className="consent-banner" role="dialog" aria-label="Cookie choices">
+      <p>
+        Goojob uses cookies for analytics and to measure Apply clicks from ads.{" "}
+        <a href="/privacy">Privacy</a>
+      </p>
+      <div className="consent-actions">
+        <button type="button" onClick={() => choose("denied")}>
+          Reject
+        </button>
+        <button type="button" onClick={() => choose("granted")}>
+          Accept
+        </button>
+      </div>
+    </div>
+  );
+}
+
 export default function App() {
   const path = normalizePath(window.location.pathname);
 
@@ -801,17 +879,19 @@ export default function App() {
     if (path === "/") {
       document.title = BRAND_TITLE;
       setCanonical(`${SITE_ORIGIN}/`);
+      setMetaDescription(PAGE_DESCRIPTIONS["/"] || undefined);
       return;
     }
     const page = PAGES[path];
     if (page) {
       document.title = `${page.h1} — Goojob`;
       setCanonical(`${SITE_ORIGIN}${path}`);
+      setMetaDescription(PAGE_DESCRIPTIONS[path]);
     }
   }, [path]);
 
-  if (path === "/") return <HomePage />;
-  if (path === "/search") return <SearchPage />;
-  if (PAGES[path]) return <InfoPage page={PAGES[path]} />;
-  return <NotFound />;
+  if (path === "/") return <><HomePage /><ConsentBanner /></>;
+  if (path === "/search") return <><SearchPage /><ConsentBanner /></>;
+  if (PAGES[path]) return <><InfoPage page={PAGES[path]} /><ConsentBanner /></>;
+  return <><NotFound /><ConsentBanner /></>;
 }
