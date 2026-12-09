@@ -50,6 +50,8 @@ import { jobPath } from "./jobUrl.js";
 
 const SEARCH_TIMEOUT_MS = 25000;
 const SLOW_AFTER_MS = 8000;
+// Sponsored partner jobs sit after this many direct results, in their own block.
+const SPONSORED_AFTER = 3;
 
 function track(event, params) {
   if (typeof window.gtag === "function") {
@@ -64,6 +66,14 @@ function trackApply(job) {
   });
   track("conversion", { send_to: ADS_CONVERSION_SEND_TO });
   if (job.id) logJobClick(job.id);
+}
+
+function trackSponsored(job) {
+  track("sponsored_click", {
+    job_title: job.title || "",
+    company: job.company || "",
+    network: job.network || "",
+  });
 }
 
 function setCanonical(url) {
@@ -487,6 +497,74 @@ function JobCard({ job }) {
   );
 }
 
+function SponsoredCard({ job }) {
+  const href = safeApplyUrl(job.url);
+  if (!href || !job.title) return null;
+  const company = String(job.company || "").replace(/\s+/g, " ").trim();
+  const place = String(job.location || "").replace(/\s+/g, " ").trim();
+  const where = [company, place].filter(Boolean).join(" · ");
+  const type = formatJobType(job.type);
+  return (
+    <article className="job-card sponsored-card">
+      <div className="job-top">
+        <div className="company-logo sponsored-logo" aria-hidden="true">
+          {(company || "?").charAt(0) || "?"}
+        </div>
+        <div style={{ flex: 1, minWidth: 0 }}>
+          <span className="sponsored-badge">Sponsored</span>
+          <h3 className="job-title">
+            <a
+              className="card-stretch-link"
+              href={href}
+              target="_blank"
+              rel="sponsored noopener nofollow"
+              onClick={() => trackSponsored(job)}
+            >
+              {job.title}
+              {company ? <span className="sr-only"> at {company}</span> : null}
+            </a>
+          </h3>
+          {where && <p className="job-company">{where}</p>}
+          {(type || job.remote) && (
+            <div className="job-tags">
+              {type && <span className="tag">{type}</span>}
+              {job.remote && <span className="tag remote">Remote</span>}
+            </div>
+          )}
+        </div>
+      </div>
+      <div className="job-footer">
+        <div className="sponsored-note">Opens a partner site. Goojob may earn a fee.</div>
+        <a
+          className="apply-btn sponsored-btn"
+          href={href}
+          target="_blank"
+          rel="sponsored noopener nofollow"
+          aria-label={`View sponsored job ${job.title} on partner site`}
+          onClick={() => trackSponsored(job)}
+        >
+          View job
+        </a>
+      </div>
+    </article>
+  );
+}
+
+function SponsoredBlock({ jobs }) {
+  const visible = (jobs || []).filter((job) => safeApplyUrl(job.url) && job.title);
+  if (!visible.length) return null;
+  return (
+    <section className="sponsored-block" aria-label="Sponsored jobs">
+      <p className="sponsored-heading">
+        Sponsored jobs from our partners. These go through a partner site, not straight to the employer.
+      </p>
+      {visible.map((job, index) => (
+        <SponsoredCard key={job.id || job.url || index} job={job} />
+      ))}
+    </section>
+  );
+}
+
 function HomePage() {
   const seeded = readRecentData();
   const [jobs, setJobs] = useState(() => seeded || []);
@@ -544,6 +622,7 @@ function SearchPage() {
   const params = normalizeSearch(parseSearchParams(window.location.search));
   const canSearch = Boolean(params.q) || params.remote !== "all";
   const [results, setResults] = useState([]);
+  const [sponsored, setSponsored] = useState([]);
   const [total, setTotal] = useState(0);
   const [page, setPage] = useState(1);
   const [hasMore, setHasMore] = useState(false);
@@ -593,6 +672,7 @@ function SearchPage() {
       .then((data) => {
         if (!active) return;
         setResults(data.jobs || []);
+        setSponsored(Array.isArray(data.sponsored) ? data.sponsored : []);
         setTotal(data.total || 0);
         setPage(1);
         setHasMore(Boolean(data.hasMore));
@@ -600,6 +680,7 @@ function SearchPage() {
       .catch((err) => {
         if (!active) return;
         setResults([]);
+        setSponsored([]);
         setTotal(0);
         setHasMore(false);
         setError(searchErrorMessage(err));
@@ -720,7 +801,15 @@ function SearchPage() {
         )}
         {!loading &&
           !error &&
-          results.map((job, index) => <JobCard key={job.id || job.apply_url || index} job={job} />)}
+          results
+            .slice(0, SPONSORED_AFTER)
+            .map((job, index) => <JobCard key={job.id || job.apply_url || index} job={job} />)}
+        {!loading && !error && canSearch && <SponsoredBlock jobs={sponsored} />}
+        {!loading &&
+          !error &&
+          results
+            .slice(SPONSORED_AFTER)
+            .map((job, index) => <JobCard key={job.id || job.apply_url || index} job={job} />)}
         {!loading && !error && canSearch && results.length === 0 && (
           <div className="empty">
             <h2>No jobs found</h2>

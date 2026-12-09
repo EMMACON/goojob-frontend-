@@ -171,6 +171,11 @@ export const PAGES = {
         type: "p",
         text: "The index is a set of direct postings we can link to. It is not a promise that every open role is listed here.",
       },
+      { type: "h2", text: "Sponsored jobs" },
+      {
+        type: "p",
+        text: "Every Goojob listing links directly to the company's own posting. Some searches also show a few sponsored jobs from partner job networks. Those are always marked Sponsored, kept in their own box, and open a partner site instead of the employer's page. Goojob may earn a fee when you click one. That is how we keep Goojob free.",
+      },
       { type: "h2", text: "Contact" },
       { type: "p", text: "Questions about the site: contact@goojob.io." },
     ],
@@ -195,6 +200,11 @@ export const PAGES = {
       {
         type: "p",
         text: "Apply leaves Goojob and opens the official posting on another website. That site has its own privacy policy. Goojob does not submit an application for you. We count the click so we can see which postings people open, and the server may process the IP address on that request as part of the log.",
+      },
+      { type: "h2", text: "Sponsored jobs" },
+      {
+        type: "p",
+        text: "A sponsored job opens a partner job network's site, which counts the click so it can pay Goojob. That partner handles the visit under its own privacy policy. Goojob records only that a sponsored job was opened, through Google Analytics.",
       },
       { type: "h2", text: "What we don't collect" },
       {
