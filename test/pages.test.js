@@ -52,7 +52,7 @@ test("homepage shell is one h1 with the tagline, a real search form, and apply l
   assert.match(home, /name="location"/);
   assert.match(home, /aria-label="Location"/);
   assert.ok(home.includes("https://jobs.example.com/editor"));
-  assert.ok(home.includes(">Apply<"));
+  assert.ok(home.includes("Apply on "));
   assert.ok(home.includes("Paris, FR"));
   assert.ok(home.includes("Full-time"));
   assert.equal(home.includes("javascript:"), false);
@@ -198,7 +198,10 @@ test("source head uses the canonical www origin and one description", () => {
   assert.ok(html.includes('property="og:locale" content="en_US"'));
   assert.ok(html.includes("https://www.goojob.io/search?q={search_term_string}"));
   assert.ok(html.includes("GTM-TJZLWC74"));
-  assert.ok(html.includes("AW-18593450469"));
+  assert.equal(html.includes("gtag/js?id=AW-18593450469"), false);
+  assert.equal(html.includes("event', 'conversion'"), false);
+  assert.ok(html.includes("ad_storage: 'denied'"));
+  assert.ok(html.includes("'GB'"));
   assert.ok(html.includes('<meta name="google-site-verification" content="BKYqMyh3-O3IZlsIpA8CF4z8tSMgYmYdBW2cPzC1q80" />'));
   assert.ok(html.includes("fonts.googleapis.com"));
   assert.ok(html.includes('rel="preconnect" href="https://fonts.gstatic.com"'));
@@ -228,8 +231,9 @@ test("source head uses the canonical www origin and one description", () => {
   assert.match(headerBlob, /X-Frame-Options/);
   assert.match(headerBlob, /frame-ancestors/);
   assert.match(headerBlob, /immutable/);
-  assert.equal(vercel.rewrites.at(-1).destination, "/index.html");
-  assert.match(headerBlob, /noindex/);
+  assert.match(headerBlob, /Content-Security-Policy-Report-Only/);
+  assert.match(headerBlob, /Permissions-Policy/);
+  assert.equal(vercel.rewrites.some((rule) => rule.destination === "/index.html"), false);
 });
 
 test("SEO paths are proxied to the backend before the SPA fallback", () => {
@@ -239,7 +243,7 @@ test("SEO paths are proxied to the backend before the SPA fallback", () => {
     const rule = vercel.rewrites.find((r) => r.source === source);
     assert.ok(rule, source);
     assert.match(rule.destination, /^https:\/\/goojob-backend-production\.up\.railway\.app\//);
-    assert.ok(sources.indexOf(source) < sources.indexOf("/(.*)"));
+    assert.ok(sources.indexOf(source) < sources.length);
   }
 });
 

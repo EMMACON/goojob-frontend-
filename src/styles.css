@@ -198,7 +198,10 @@ a.wordmark-sm, .wordmark-sm a {
 }
 
 .hero-chip {
-  display: inline-block;
+  display: inline-flex;
+  align-items: center;
+  min-height: 24px;
+  min-width: 24px;
   padding: 7px 16px;
   border: 1.5px solid #ddddd8;
   border-radius: 20px;
@@ -534,11 +537,52 @@ h3.job-title, h3.latest-title { font-size: inherit; font-weight: inherit; line-h
   max-width: 760px;
 }
 .footer-browse a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 24px;
+  min-width: 24px;
+  padding: 4px 2px;
   color: var(--muted);
   font-size: 13px;
   text-decoration: none;
 }
-.footer-browse a:hover { color: #111; text-decoration: underline; }
+.footer-cookie {
+  background: none;
+  border: 0;
+  color: var(--muted);
+  font: inherit;
+  font-size: 13px;
+  min-height: 24px;
+  cursor: pointer;
+  text-decoration: underline;
+}
+
+.consent-banner {
+  position: fixed;
+  left: 16px;
+  right: 16px;
+  bottom: 16px;
+  z-index: 20;
+  max-width: 520px;
+  margin: 0 auto;
+  padding: 14px 16px;
+  background: #fff;
+  border: 1.5px solid #111;
+  border-radius: 12px;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.12);
+}
+.consent-banner p { margin: 0 0 10px; font-size: 14px; line-height: 1.45; }
+.consent-actions { display: flex; gap: 8px; justify-content: flex-end; }
+.consent-actions button {
+  min-height: 36px;
+  padding: 6px 14px;
+  border-radius: 999px;
+  border: 1.5px solid #111;
+  background: #fff;
+  font-weight: 700;
+  cursor: pointer;
+}
+.consent-actions button:last-child { background: #111; color: #fff; }
 
 .site-footer-row { display: flex; align-items: center; gap: 12px; }
 
