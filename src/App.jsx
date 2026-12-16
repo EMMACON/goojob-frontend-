@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { getRecentJobs, logJobClick, searchJobs } from "./api";
+import { resolveJobSearch } from "./relatedSearch.js";
 import {
   ANOTHER_DIRECTORY_BADGE_ALT,
   ANOTHER_DIRECTORY_BADGE_HEIGHT,
@@ -89,6 +90,16 @@ function remoteFlag(remote) {
   if (remote === "remote") return true;
   if (remote === "onsite") return false;
   return undefined;
+}
+
+function runSearch({ q, location, remote, page = 1, signal }) {
+  return searchJobs({
+    q,
+    location,
+    remote: remoteFlag(remote),
+    page,
+    signal,
+  });
 }
 
 function searchErrorMessage(err) {
@@ -620,7 +631,7 @@ function HomePage() {
 
 function SearchPage() {
   const params = normalizeSearch(parseSearchParams(window.location.search));
-  const canSearch = Boolean(params.q) || params.remote !== "all";
+  const canSearch = Boolean(params.q) || params.remote !== "all" || Boolean(params.location);
   const [results, setResults] = useState([]);
   const [sponsored, setSponsored] = useState([]);
   const [total, setTotal] = useState(0);
@@ -632,7 +643,10 @@ function SearchPage() {
   const [loadingMore, setLoadingMore] = useState(false);
   const [moreError, setMoreError] = useState("");
   const [attempt, setAttempt] = useState(0);
+  const [exact, setExact] = useState(true);
+  const [note, setNote] = useState("");
   const searchGen = useRef(0);
+  const listingRef = useRef({ q: params.q, location: params.location, remote: params.remote });
 
   useEffect(() => {
     const next = buildSearchUrl(params);
@@ -653,6 +667,7 @@ function SearchPage() {
     setSlow(false);
     setError("");
     setMoreError("");
+    setNote("");
     const slowTimer = setTimeout(() => {
       if (active) setSlow(true);
     }, SLOW_AFTER_MS);
@@ -662,11 +677,12 @@ function SearchPage() {
       filter: params.remote,
     });
 
-    searchJobs({
+    resolveJobSearch({
       q: params.q,
-      remote: remoteFlag(params.remote),
       location: params.location,
-      page: 1,
+      remote: params.remote,
+      search: runSearch,
+      recent: ({ signal }) => getRecentJobs(signal),
       signal: controller.signal,
     })
       .then((data) => {
@@ -676,6 +692,13 @@ function SearchPage() {
         setTotal(data.total || 0);
         setPage(1);
         setHasMore(Boolean(data.hasMore));
+        setExact(Boolean(data.exact));
+        setNote(data.note || "");
+        listingRef.current = data.listing || {
+          q: params.q,
+          location: params.location,
+          remote: params.remote,
+        };
       })
       .catch((err) => {
         if (!active) return;
@@ -683,6 +706,8 @@ function SearchPage() {
         setSponsored([]);
         setTotal(0);
         setHasMore(false);
+        setExact(true);
+        setNote("");
         setError(searchErrorMessage(err));
       })
       .finally(() => {
@@ -707,10 +732,15 @@ function SearchPage() {
     const controller = new AbortController();
     const timer = setTimeout(() => controller.abort(), SEARCH_TIMEOUT_MS);
     try {
-      const data = await searchJobs({
+      const listing = listingRef.current || {
         q: params.q,
-        remote: remoteFlag(params.remote),
         location: params.location,
+        remote: params.remote,
+      };
+      const data = await runSearch({
+        q: listing.q,
+        location: listing.location,
+        remote: listing.remote,
         page: page + 1,
         signal: controller.signal,
       });
@@ -729,12 +759,9 @@ function SearchPage() {
   }
 
   const count = total > 0 ? total : results.length;
-  let prompt = "";
-  if (!canSearch && params.location) {
-    prompt = `Add a role to search in ${params.location}. Location filters the roles you search for.`;
-  } else if (!canSearch) {
-    prompt = "Search a role, or choose Remote or On-site to browse.";
-  }
+  const prompt = canSearch ? "" : "Search a role, or choose Remote or On-site to browse.";
+  const showExactHeading = !loading && !error && exact && results.length > 0;
+  const showRelatedNote = !loading && !error && !exact && note && results.length > 0;
 
   return (
     <div className="page-wrap">
@@ -794,10 +821,20 @@ function SearchPage() {
             </button>
           </div>
         )}
-        {!loading && !error && canSearch && results.length > 0 && (
+        {showExactHeading && (
           <h2 className="results-heading">
-            {resultsHeading({ total: count, q: params.q, remote: params.remote })}
+            {resultsHeading({
+              total: count,
+              q: params.q,
+              remote: params.remote,
+              location: params.location,
+            })}
           </h2>
+        )}
+        {showRelatedNote && (
+          <p className="related-note" role="status">
+            {note}
+          </p>
         )}
         {!loading &&
           !error &&

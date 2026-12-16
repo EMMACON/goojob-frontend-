@@ -69,6 +69,18 @@ test("results heading uses the shared Apply sentence", () => {
     resultsHeading({ total: 4, remote: "remote" }),
     "4 remote jobs. Each Apply button opens that role's official posting."
   );
+  assert.equal(
+    resultsHeading({ total: 12, q: "engineer", location: "Paris" }),
+    '12 jobs for "engineer." Each Apply button opens that role\'s official posting.'
+  );
+  assert.equal(
+    resultsHeading({ total: 97, location: "New York" }),
+    '97 jobs in New York. Each Apply button opens that role\'s official posting.'
+  );
+  assert.equal(
+    resultsHeading({ total: 1, location: "Paris" }),
+    '1 job in Paris. Each Apply button opens that role\'s official posting.'
+  );
 });
 
 test("search urls round-trip and treat a lone work-type word as a filter", () => {

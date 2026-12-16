@@ -269,6 +269,17 @@ a.wordmark-sm, .wordmark-sm a {
   margin-bottom: 18px;
 }
 
+.related-note {
+  background: #fff;
+  border: 1.5px solid #ebebeb;
+  border-radius: 16px;
+  padding: 16px 18px;
+  margin-bottom: 14px;
+  color: #3a3a3a;
+  font-size: 15px;
+  line-height: 1.5;
+}
+
 .job-card {
   position: relative;
   background: #fff;
