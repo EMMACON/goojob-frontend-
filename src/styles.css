@@ -311,8 +311,8 @@ a.wordmark-sm, .wordmark-sm a {
   flex-shrink: 0;
 }
 
-.job-title { font-size: 16px; font-weight: 600; margin-bottom: 3px; }
-.job-company { font-size: 13px; color: var(--muted); margin-bottom: 6px; }
+.job-title { font-size: 16px; font-weight: 600; margin-bottom: 3px; overflow-wrap: break-word; }
+.job-company { font-size: 13px; color: var(--muted); margin-bottom: 6px; overflow-wrap: break-word; }
 .job-tags { display: flex; gap: 6px; flex-wrap: wrap; }
 
 .tag {
@@ -363,7 +363,8 @@ a.wordmark-sm, .wordmark-sm a {
   font-weight: 500;
 }
 
-.job-footer { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+/* Apply sits under the posting line. A non-shrinking button in this row covered it. */
+.job-footer { display: flex; flex-direction: column; align-items: flex-start; gap: 12px; }
 .job-posted { font-size: 12px; color: var(--muted); }
 
 .direct-badge, .via-badge {
@@ -392,6 +393,8 @@ a.wordmark-sm, .wordmark-sm a {
 .apply-btn {
   position: relative;
   z-index: 1;
+  max-width: 100%;
+  box-sizing: border-box;
   background: #111;
   color: #fff;
   border: none;
@@ -401,9 +404,10 @@ a.wordmark-sm, .wordmark-sm a {
   font-weight: 600;
   cursor: pointer;
   text-decoration: none;
-  display: inline-flex;
-  align-items: center;
-  flex-shrink: 0;
+  display: inline-block;
+  white-space: normal;
+  text-align: center;
+  overflow-wrap: anywhere;
 }
 
 .apply-btn:hover { background: #333; }
@@ -446,11 +450,12 @@ a.wordmark-sm, .wordmark-sm a {
 }
 .latest-list { display: flex; flex-direction: column; gap: 10px; }
 
+/* Apply sits under the title. A shrink-locked link in this row painted over long titles. */
 .latest-card {
   display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 8px;
   padding: 14px 18px;
   background: #fff;
   border: 1px solid #ecece6;
@@ -461,13 +466,20 @@ a.wordmark-sm, .wordmark-sm a {
 }
 
 .latest-card:hover { border-color: #1a1a1a; transform: translateY(-1px); }
-.latest-card-main { flex: 1; min-width: 0; text-decoration: none; color: inherit; }
+.latest-card-main { min-width: 0; max-width: 100%; text-decoration: none; color: inherit; }
 a.latest-card-main:hover .latest-title { text-decoration: underline; }
-a.latest-apply { text-decoration: none; padding: 8px 4px; }
+a.latest-apply { text-decoration: none; padding: 8px 0; }
 a.latest-apply:hover { text-decoration: underline; }
-.latest-title { font-size: 15px; font-weight: 600; color: #1a1a1a; }
-.latest-company { font-size: 13px; color: var(--muted); margin-top: 2px; }
-.latest-apply { font-size: 13px; font-weight: 600; color: #14632a; flex-shrink: 0; }
+.latest-title { font-size: 15px; font-weight: 600; color: #1a1a1a; overflow-wrap: break-word; }
+.latest-company { font-size: 13px; color: var(--muted); margin-top: 2px; overflow-wrap: break-word; }
+.latest-apply {
+  align-self: flex-start;
+  max-width: 100%;
+  overflow-wrap: anywhere;
+  font-size: 13px;
+  font-weight: 600;
+  color: #14632a;
+}
 
 h3.job-title, h3.latest-title { font-size: inherit; font-weight: inherit; line-height: inherit; }
 
