@@ -266,6 +266,29 @@ test("jobPath matches the backend slug rules", () => {
   assert.equal(jobPath({ id: "manual_123", title: "x" }), "");
 });
 
+test("apply controls sit under card text instead of covering it", () => {
+  const css = fs.readFileSync(new URL("../src/styles.css", import.meta.url), "utf8");
+  const block = (selector) => {
+    const match = css.match(new RegExp(`(?:^|\\n)\\s*${selector}\\s*\\{[^}]*\\}`));
+    assert.ok(match, selector);
+    return match[0];
+  };
+  assert.match(block("\\.latest-card"), /flex-direction:\s*column/);
+  const latestApply = block("\\.latest-apply");
+  assert.equal(/flex-shrink:\s*0/.test(latestApply), false);
+  assert.match(latestApply, /max-width:\s*100%/);
+  assert.match(latestApply, /overflow-wrap:\s*anywhere/);
+  assert.match(block("\\.latest-title"), /overflow-wrap:\s*break-word/);
+  assert.match(block("\\.latest-company"), /overflow-wrap:\s*break-word/);
+  assert.match(block("\\.job-footer"), /flex-direction:\s*column/);
+  const button = block("\\.apply-btn");
+  assert.equal(/flex-shrink:\s*0/.test(button), false);
+  assert.match(button, /max-width:\s*100%/);
+  assert.match(button, /overflow-wrap:\s*anywhere/);
+  assert.match(block("\\.job-title"), /overflow-wrap:\s*break-word/);
+  assert.match(block("\\.job-company"), /overflow-wrap:\s*break-word/);
+});
+
 test("phone taps are not covered by a sticky search bar", () => {
   const css = fs.readFileSync(new URL("../src/styles.css", import.meta.url), "utf8");
   const mobile = css.slice(css.indexOf("@media (max-width: 640px)"));
