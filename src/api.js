@@ -1,6 +1,6 @@
 // API client — talks to the Goojob backend on Railway.
 // Search accepts q, remote (true/false), location (substring match),
-// type (exact), and page. An empty q is allowed only when remote is set.
+// type (exact), and page. An empty q is allowed when location or remote is set.
 
 const API_BASE =
   import.meta.env.VITE_API_URL || "https://goojob-backend-production.up.railway.app";
@@ -32,12 +32,13 @@ export async function logJobClick(jobId) {
   }
 }
 
-export async function getRecentJobs() {
+export async function getRecentJobs(signal) {
   try {
-    const res = await fetch(`${API_BASE}/api/jobs/recent`);
+    const res = await fetch(`${API_BASE}/api/jobs/recent`, { signal });
     if (!res.ok) return { jobs: [] };
     return res.json();
-  } catch {
+  } catch (err) {
+    if (err?.name === "AbortError") throw err;
     return { jobs: [] };
   }
 }

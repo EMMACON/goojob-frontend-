@@ -96,13 +96,17 @@ export function formatSnippet(text, max = 180) {
   return `${trimmed}…`;
 }
 
-export function resultsHeading({ total = 0, q = "", remote = "all" } = {}) {
+export function resultsHeading({ total = 0, q = "", remote = "all", location = "" } = {}) {
   const count = Number(total) || 0;
   const noun = count === 1 ? "job" : "jobs";
   const query = String(q || "").trim();
+  const place = String(location || "").trim();
+  // A role query keeps the existing sentence. Location is already in the
+  // search box, and the Apply line stays the same.
   if (query) return `${count} ${noun} for "${query}." ${TAIL}`;
   if (remote === "remote") return `${count} remote ${noun}. ${TAIL}`;
   if (remote === "onsite") return `${count} on-site ${noun}. ${TAIL}`;
+  if (place) return `${count} ${noun} in ${place}. ${TAIL}`;
   return `${count} ${noun}. ${TAIL}`;
 }
 
