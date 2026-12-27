@@ -47,6 +47,11 @@ import {
   safeColor,
 } from "./format.js";
 import { buildSearchUrl, normalizePath, normalizeSearch, parseSearchParams } from "./searchParams.js";
+import {
+  readNewYearDismissed,
+  shouldShowNewYearBanner,
+  writeNewYearDismissed,
+} from "./newYearBanner.js";
 import { jobPath } from "./jobUrl.js";
 
 const SEARCH_TIMEOUT_MS = 25000;
@@ -576,6 +581,42 @@ function SponsoredBlock({ jobs }) {
   );
 }
 
+function NewYearBanner() {
+  const [visible, setVisible] = useState(() =>
+    shouldShowNewYearBanner({
+      search: window.location.search,
+      dismissed: readNewYearDismissed(),
+    })
+  );
+
+  if (!visible) return null;
+
+  function dismiss() {
+    writeNewYearDismissed();
+    setVisible(false);
+  }
+
+  return (
+    <section className="ny-banner" aria-labelledby="ny-banner-title">
+      <button
+        type="button"
+        className="ny-banner-close"
+        aria-label="Dismiss New Year banner"
+        onClick={dismiss}
+      >
+        <span aria-hidden="true">×</span>
+      </button>
+      <p className="ny-banner-title" id="ny-banner-title">
+        New Year, New Job <span aria-hidden="true">🎉</span>
+      </p>
+      <p className="ny-banner-text">Start 2027 with a fresh role. Browse the newest jobs.</p>
+      <a className="ny-banner-link" href="#latest-heading">
+        See the newest jobs
+      </a>
+    </section>
+  );
+}
+
 function HomePage() {
   const seeded = readRecentData();
   const [jobs, setJobs] = useState(() => seeded || []);
@@ -604,6 +645,7 @@ function HomePage() {
         <Wordmark large heading />
         <p className="brand-line">{SUPPORTING}</p>
         <p className="tagline">{TAGLINE}</p>
+        <NewYearBanner />
         <SearchForm showSuggestions showChips />
         <p className="footer-note">{HOME_NOTE}</p>
         {loading && visible.length === 0 && (

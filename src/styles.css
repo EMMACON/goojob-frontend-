@@ -783,3 +783,71 @@ a:focus-visible, button:focus-visible {
 }
 .sponsored-logo { background: #d9d9d2; }
 .sponsored-note { font-size: 12px; color: var(--muted); }
+
+/* New Year homepage banner (Dec 30, 2026 to Jan 7, 2027) */
+.ny-banner {
+  position: relative;
+  width: 100%;
+  max-width: 720px;
+  margin-top: 28px;
+  padding: 18px 52px 18px 20px;
+  text-align: left;
+  background: #fff;
+  border: 2px solid #111;
+  border-radius: 16px;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
+}
+.ny-banner + .search-wrap { margin-top: 18px; }
+.ny-banner-title {
+  font-family: "Fraunces", serif;
+  font-weight: 700;
+  font-size: 22px;
+  line-height: 1.2;
+  color: #111;
+}
+.ny-banner-text {
+  margin-top: 6px;
+  font-size: 15px;
+  line-height: 1.45;
+  color: var(--muted);
+}
+.ny-banner-link {
+  display: inline-block;
+  margin-top: 12px;
+  padding: 9px 18px;
+  border-radius: 40px;
+  background: #111;
+  color: #fff;
+  font-size: 14px;
+  font-weight: 500;
+  text-decoration: none;
+}
+.ny-banner-link:hover { background: #333; }
+.ny-banner-link:focus-visible,
+.ny-banner-close:focus-visible {
+  outline: 3px solid #111;
+  outline-offset: 2px;
+}
+.ny-banner-close {
+  position: absolute;
+  top: 8px;
+  right: 8px;
+  width: 36px;
+  height: 36px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border: none;
+  border-radius: 50%;
+  background: transparent;
+  color: #111;
+  font-size: 24px;
+  line-height: 1;
+  cursor: pointer;
+}
+.ny-banner-close:hover { background: #f0f0ea; }
+
+@media (max-width: 640px) {
+  .ny-banner { margin-top: 22px; padding: 16px 46px 16px 16px; border-radius: 14px; }
+  .ny-banner-title { font-size: 20px; }
+}
