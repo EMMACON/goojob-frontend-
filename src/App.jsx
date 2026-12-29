@@ -15,6 +15,8 @@ import {
   ADS_CONVERSION_SEND_TO,
   CONSENT_KEY,
   PAGE_DESCRIPTIONS,
+  PAGE_TITLES,
+  NOT_FOUND_TITLE,
   FAZIER_BADGE_ALT,
   FAZIER_BADGE_HEIGHT,
   FAZIER_BADGE_SRC,
@@ -695,7 +697,7 @@ function SearchPage() {
     const here = `${window.location.pathname}${window.location.search}`;
     if (here !== next) window.history.replaceState(null, "", next);
     const label = params.q.length > 60 ? `${params.q.slice(0, 57)}…` : params.q;
-    document.title = label ? `${label} jobs — Goojob` : "Search jobs — Goojob";
+    document.title = label ? `${label} jobs — Goojob` : PAGE_TITLES["/search"];
     setCanonical(`${SITE_ORIGIN}${next}`);
     setMetaDescription(PAGE_DESCRIPTIONS["/search"]);
   }, [params.q, params.remote, params.location]);
@@ -966,7 +968,7 @@ function NotFound() {
       document.head.appendChild(robots);
     }
     robots.setAttribute("content", "noindex, follow");
-    document.title = "Page not found — Goojob";
+    document.title = NOT_FOUND_TITLE;
     return () => {
       robots.setAttribute("content", "index, follow");
     };
@@ -1052,7 +1054,7 @@ export default function App() {
     }
     const page = PAGES[path];
     if (page) {
-      document.title = `${page.h1} — Goojob`;
+      document.title = PAGE_TITLES[path] || `${page.h1} — Goojob`;
       setCanonical(`${SITE_ORIGIN}${path}`);
       setMetaDescription(PAGE_DESCRIPTIONS[path]);
     }

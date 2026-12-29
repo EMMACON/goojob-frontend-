@@ -295,3 +295,27 @@ test("phone taps are not covered by a sticky search bar", () => {
   assert.match(mobile, /\.top-bar\s*\{[^}]*position:\s*static/);
   assert.match(css, /touch-action:\s*manipulation/);
 });
+
+test("info and search page titles are descriptive, and Terms has its own description", async () => {
+  const { PAGE_TITLES, NOT_FOUND_TITLE, PAGE_DESCRIPTIONS, DESCRIPTION } = await import("../src/content.js");
+  const dist = new URL("../dist/", import.meta.url);
+  const read = (file) => fs.readFileSync(new URL(file, dist), "utf8");
+  const titleOf = (html) => html.match(/<title>([^<]*)<\/title>/)[1];
+  const descOf = (html) => html.match(/<meta name="description" content="([^"]*)"/)[1];
+  for (const [path, file] of [["/about", "about.html"], ["/privacy", "privacy.html"], ["/terms", "terms.html"], ["/contact", "contact.html"], ["/search", "search.html"]]) {
+    const html = read(file);
+    assert.equal(titleOf(html), PAGE_TITLES[path], path);
+    assert.ok(PAGE_TITLES[path].length >= 30 && PAGE_TITLES[path].length <= 60, PAGE_TITLES[path]);
+  }
+  assert.equal(titleOf(read("404.html")), NOT_FOUND_TITLE);
+  assert.notEqual(PAGE_DESCRIPTIONS["/terms"], DESCRIPTION);
+  assert.equal(descOf(read("terms.html")), PAGE_DESCRIPTIONS["/terms"]);
+  assert.equal(descOf(read("index.html")), DESCRIPTION);
+  const shell = read("home-shell.html");
+  assert.equal(shell, read("index.html"));
+  assert.ok(shell.includes("GTM-TJZLWC74"));
+  assert.ok(shell.includes('name="google-site-verification"'));
+  const vercel = JSON.parse(fs.readFileSync(new URL("../vercel.json", import.meta.url), "utf8"));
+  const home = vercel.rewrites.find((rule) => rule.source === "/");
+  assert.equal(home.destination, "https://goojob-backend-production.up.railway.app/home");
+});
