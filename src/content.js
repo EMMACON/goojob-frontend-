@@ -155,9 +155,21 @@ export function splitLinks(text) {
 export const PAGE_DESCRIPTIONS = {
   "/about": "Goojob lists jobs and links each one to the employer's own posting. No account and no application form on Goojob.",
   "/privacy": "How Goojob uses Google Analytics, Google Ads, and Google Fonts, and what an Apply click stores.",
+  "/terms": "The terms for using Goojob: listings are provided as-is, Goojob is not the employer, and Apply opens the company's own page.",
   "/contact": "Email contact@goojob.io about the site, a listing, or the privacy and terms pages.",
   "/search": "Search Goojob for a role, then apply on the company's own posting.",
 };
+
+// Browser-tab and search-result titles. Long enough to describe the page
+// (about 30+ characters) and short enough not to be cut off (60 or fewer).
+export const PAGE_TITLES = {
+  "/search": "Search Jobs on Goojob — Apply on the Company's Site",
+  "/about": "About Goojob — Job Search Linked to Employer Sites",
+  "/privacy": "Goojob Privacy Policy — Analytics and Apply Clicks",
+  "/terms": "Goojob Terms of Use — Rules for Using the Job Search",
+  "/contact": "Contact Goojob — Questions About the Site or a Listing",
+};
+export const NOT_FOUND_TITLE = "Page Not Found — Goojob Job Search";
 
 export const PAGES = {
   "/about": {

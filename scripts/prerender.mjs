@@ -1,7 +1,7 @@
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
-import { BRAND_TITLE, DESCRIPTION, PAGE_DESCRIPTIONS, PAGES, SITE_ORIGIN } from "../src/content.js";
+import { BRAND_TITLE, DESCRIPTION, NOT_FOUND_TITLE, PAGE_DESCRIPTIONS, PAGE_TITLES, PAGES, SITE_ORIGIN } from "../src/content.js";
 import { safeApplyUrl } from "../src/format.js";
 import {
   LATEST_PLACEHOLDER,
@@ -172,11 +172,11 @@ const shell = fs.readFileSync(homePath, "utf8").replace(
 );
 
 const extras = [
-  { file: "search.html", path: "/search", title: "Search jobs — Goojob", description: PAGE_DESCRIPTIONS["/search"], html: renderSearch() },
+  { file: "search.html", path: "/search", title: PAGE_TITLES["/search"], description: PAGE_DESCRIPTIONS["/search"], html: renderSearch() },
   ...Object.keys(PAGES).map((pagePath) => ({
     file: `${pagePath.slice(1)}.html`,
     path: pagePath,
-    title: `${PAGES[pagePath].h1} — Goojob`,
+    title: PAGE_TITLES[pagePath] || `${PAGES[pagePath].h1} — Goojob`,
     description: PAGE_DESCRIPTIONS[pagePath] || DESCRIPTION,
     html: renderPage(pagePath),
   })),
@@ -192,7 +192,7 @@ for (const page of extras) {
 }
 
 let notFound = replaceRoot(shell, renderNotFound());
-notFound = setTitle(notFound, "Page not found — Goojob");
+notFound = setTitle(notFound, NOT_FOUND_TITLE);
 notFound = setDescription(notFound, "That page isn't on Goojob.");
 notFound = notFound.replace(
   '<meta name="google-site-verification"',

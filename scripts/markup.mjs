@@ -30,7 +30,6 @@ import {
 } from "../src/content.js";
 import { formatJobLine, safeApplyUrl } from "../src/format.js";
 import { buildSearchUrl } from "../src/searchParams.js";
-import { jobPath } from "../src/jobUrl.js";
 
 export const LATEST_PLACEHOLDER = `<section id="latest-mount" hidden></section>`;
 
@@ -106,17 +105,19 @@ export function footerHtml() {
   </footer>`;
 }
 
+// Build-time HTML keeps the cards and their direct Apply links, but no links
+// to individual job pages, which can expire between deploys. React adds those
+// links in the browser and refreshes the list from /api/jobs/recent.
 export function renderLatestSection(jobs) {
   const cards = [];
   for (const job of jobs) {
     const href = safeApplyUrl(job.apply_url);
     const title = String(job.title || "").trim();
     if (!href || !title) continue;
-    const page = jobPath(job);
     const main = `<h3 class="latest-title">${esc(title)}</h3>
         <p class="latest-company">${esc(formatJobLine(job))}</p>`;
     cards.push(`<div class="latest-card">
-      ${page ? `<a class="latest-card-main" href="${esc(page)}">${main}</a>` : `<span class="latest-card-main">${main}</span>`}
+      <span class="latest-card-main">${main}</span>
       <a class="latest-apply" href="${esc(href)}" target="_blank" rel="noopener nofollow" aria-label="Apply on ${esc(job.company || "the company")}'s site">Apply on ${esc(job.company || "the company")}'s site</a>
     </div>`);
   }
