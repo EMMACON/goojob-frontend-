@@ -17,7 +17,7 @@ import {
   LOGO_HOME_LABEL,
   TAGLINE,
 } from "../src/content.js";
-import { renderHome, renderPage, renderSearch } from "../scripts/markup.mjs";
+import { renderHome, renderLatestSection, renderPage, renderSearch } from "../scripts/markup.mjs";
 import { jobPath, slugify } from "../src/jobUrl.js";
 
 const home = renderHome({
@@ -247,16 +247,47 @@ test("SEO paths are proxied to the backend before the SPA fallback", () => {
   }
 });
 
-test("homepage cards link to the Goojob job page and Apply goes direct", () => {
-  const id = "3f2b8c1a-1111-4a2b-9c3d-123456789abc";
-  const html = renderHome({
-    jobs: [{ id, title: "Senior Backend Engineer", company: "Stripe", apply_url: "https://boards.greenhouse.io/stripe/jobs/1" }],
-  });
-  assert.ok(html.includes(`href="/jobs/senior-backend-engineer-stripe-${id}"`));
-  assert.ok(html.includes('class="latest-apply" href="https://boards.greenhouse.io/stripe/jobs/1"'));
-  assert.equal(/<a[^>]*>(?:(?!<\/a>)[\s\S])*<a /.test(html), false, "no nested links");
-  assert.ok(html.includes('href="/jobs/engineering"'));
-  assert.ok(html.includes('href="/remote-jobs"'));
+test("prerendered latest jobs have no individual job-page links and Apply goes direct", () => {
+  const jobs = [
+    { id: "3f2b8c1a-1111-4a2b-9c3d-123456789abc", title: "Senior Backend Engineer", company: "Stripe", apply_url: "https://boards.greenhouse.io/stripe/jobs/1" },
+    { id: "4f2b8c1a-2222-4a2b-9c3d-123456789abc", title: "Receptionist", company: "Accor", apply_url: "https://careers.example.com/receptionist" },
+    { id: "manual_123", title: "Editor", company: "Acme", apply_url: "https://jobs.example.com/editor" },
+  ];
+  const html = renderHome({ jobs });
+  const built = fs.readFileSync(new URL("../dist/index.html", import.meta.url), "utf8");
+  const sectionOf = (page) => {
+    const match = page.match(/<section class="latest-section"[\s\S]*?<\/section>/);
+    assert.ok(match, "latest jobs section");
+    return match[0];
+  };
+  const builtSection = sectionOf(built);
+  for (const section of [renderLatestSection(jobs), sectionOf(html), builtSection]) {
+    const links = [...section.matchAll(/<a\b[^>]*>/g)].map((match) => match[0]);
+    const cards = section.match(/<div class="latest-card">/g) || [];
+    assert.ok(cards.length > 0);
+    assert.equal((section.match(/<span class="latest-card-main">/g) || []).length, cards.length);
+    assert.equal(links.length, cards.length);
+    for (const link of links) {
+      assert.match(link, /^<a class="latest-apply" href="https?:\/\//);
+    }
+  }
+  for (const job of jobs) {
+    const section = sectionOf(html);
+    assert.ok(section.includes(job.title));
+    assert.ok(section.includes(`class="latest-apply" href="${job.apply_url}"`));
+    if (jobPath(job)) assert.equal(html.includes(jobPath(job)), false);
+  }
+  for (const page of [html, built]) {
+    assert.equal(/<a[^>]*>(?:(?!<\/a>)[\s\S])*<a /.test(page), false, "no nested links");
+    for (const link of BROWSE_LINKS) assert.ok(page.includes(`href="${link.href}"`), link.href);
+    assert.ok(page.includes('href="/jobs/engineering"'));
+    assert.ok(page.includes('href="/remote-jobs"'));
+    assert.ok(page.includes('href="/jobs/in/accra"'));
+    assert.ok(page.includes('href="/jobs/in/london"'));
+  }
+  for (const match of built.matchAll(/<a\b[^>]*\bhref="([^"]*)"/g)) {
+    assert.equal(/^(?:https:\/\/www\.goojob\.io)?\/jobs\/(?:[^/?#]*-)?[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}(?:[/?#]|$)/i.test(match[1]), false, match[1]);
+  }
 });
 
 test("jobPath matches the backend slug rules", () => {
@@ -311,11 +342,7 @@ test("info and search page titles are descriptive, and Terms has its own descrip
   assert.notEqual(PAGE_DESCRIPTIONS["/terms"], DESCRIPTION);
   assert.equal(descOf(read("terms.html")), PAGE_DESCRIPTIONS["/terms"]);
   assert.equal(descOf(read("index.html")), DESCRIPTION);
-  const shell = read("home-shell.html");
-  assert.equal(shell, read("index.html"));
-  assert.ok(shell.includes("GTM-TJZLWC74"));
-  assert.ok(shell.includes('name="google-site-verification"'));
-  const vercel = JSON.parse(fs.readFileSync(new URL("../vercel.json", import.meta.url), "utf8"));
-  const home = vercel.rewrites.find((rule) => rule.source === "/");
-  assert.equal(home.destination, "https://goojob-backend-production.up.railway.app/home");
+  const homepage = read("index.html");
+  assert.ok(homepage.includes("GTM-TJZLWC74"));
+  assert.ok(homepage.includes('name="google-site-verification"'));
 });

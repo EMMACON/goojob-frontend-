@@ -97,22 +97,9 @@
           "value": "noindex, nofollow"
         }
       ]
-    },
-    {
-      "source": "/home-shell(.html)?",
-      "headers": [
-        {
-          "key": "X-Robots-Tag",
-          "value": "noindex, follow"
-        }
-      ]
     }
   ],
   "rewrites": [
-    {
-      "source": "/",
-      "destination": "https://goojob-backend-production.up.railway.app/home"
-    },
     {
       "source": "/sitemap.xml",
       "destination": "https://goojob-backend-production.up.railway.app/sitemap.xml"

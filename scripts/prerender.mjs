@@ -166,10 +166,6 @@ home = home.replace("</body>", `<script type="application/json" id="recent-data"
 assertHome(home);
 fs.writeFileSync(homePath, home);
 
-// The backend serves www.goojob.io/ from this copy, filling in the latest
-// jobs on each request, so the homepage never links to jobs that have gone.
-fs.copyFileSync(homePath, path.join(dist, "home-shell.html"));
-
 const shell = fs.readFileSync(homePath, "utf8").replace(
   /<script type="application\/json" id="recent-data">[\s\S]*?<\/script>\n?/,
   ""
